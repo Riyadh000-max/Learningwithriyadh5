@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verb to Be & Pronouns Quiz</title>
+    <style>
+        /* Basic Styling for the Game */
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap');
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: #333;
+        }
+
+        #quiz-container {
+            background-color: white;
+            padding: 2rem 3rem;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            width: 90%;
+            max-width: 600px;
+            text-align: center;
+        }
+
+        h1 {
+            color: #444;
+            margin-bottom: 2rem;
+        }
+
+        #question-text {
+            font-size: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        #answer-buttons {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 10px;
+        }
+
+        .btn {
+            background-color: #f0f0f0;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            padding: 1rem;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn:hover:not(:disabled) {
+            background-color: #ddd;
+            border-color: #ccc;
+        }
+        
+        .btn.correct {
+            background-color: #28a745;
+            color: white;
+            border-color: #28a745;
+        }
+
+        .btn.wrong {
+            background-color: #dc3545;
+            color: white;
+            border-color: #dc3545;
+        }
+
+        #feedback-text {
+            margin-top: 1.5rem;
+            font-size: 1.2rem;
+            font-weight: 600;
+            min-height: 2rem;
+        }
+        
+        #start-btn, #restart-btn {
+            background-color: #764ba2;
+            color: white;
+            font-size: 1.5rem;
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+        }
+        
+        #start-btn:hover, #restart-btn:hover {
+            background-color: #667eea;
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="quiz-container">
+        <h1>Verb to Be & Pronouns Quiz</h1>
+        
+        <div id="question-container" class="hidden">
+            <p id="question-text"></p>
+            <div id="answer-buttons"></div>
+            <p id="feedback-text"></p>
+        </div>
+        
+        <div id="start-container">
+            <p>Test your knowledge of the verb "to be" and subject pronouns!</p>
+            <button id="start-btn">Start Game</button>
+        </div>
+
+        <div id="results-container" class="hidden">
+            <h2>Quiz Complete!</h2>
+            <p id="score-text"></p>
+            <button id="restart-btn">Play Again</button>
+        </div>
+    </div>
+
+    <script>
+        // --- JavaScript Logic for the Game ---
+
+        // Getting references to the HTML elements
+        const startContainer = document.getElementById('start-container');
+        const questionContainer = document.getElementById('question-container');
+        const resultsContainer = document.getElementById('results-container');
+        
+        const startBtn = document.getElementById('start-btn');
+        const restartBtn = document.getElementById('restart-btn');
+
+        const questionText = document.getElementById('question-text');
+        const answerButtons = document.getElementById('answer-buttons');
+        const feedbackText = document.getElementById('feedback-text');
+        const scoreText = document.getElementById('score-text');
+
+        // --- All the quiz questions are here ---
+        const questions = [
+            {
+                question: "She ___ a doctor.",
+                options: ["am", "is", "are"],
+                answer: "is"
+            },
+            {
+                question: "I ___ happy to see you.",
+                options: ["am", "is", "are"],
+                answer: "am"
+            },
+            {
+                question: "They ___ playing football.",
+                options: ["am", "is", "are"],
+                answer: "are"
+            },
+            {
+                question: "He ___ my brother.",
+                options: ["am", "is", "are"],
+                answer: "is"
+            },
+            {
+                question: "We ___ students.",
+                options: ["am", "is", "are"],
+                answer: "are"
+            },
+            {
+                question: "It ___ a beautiful day.",
+                options: ["am", "is", "are"],
+                answer: "is"
+            },
+            {
+                question: "You ___ very smart.",
+                options: ["am", "is", "are"],
+                answer: "are"
+            },
+            {
+                question: "___ he a teacher?",
+                options: ["Am", "Is", "Are"],
+                answer: "Is"
+            },
+            {
+                question: "I ___ not tired.",
+                options: ["am", "is", "are"],
+                answer: "am"
+            },
+            {
+                question: "___ they from Riyadh?",
+                options: ["Am", "Is", "Are"],
+                answer: "Are"
+            }
+        ];
+
+        let currentQuestionIndex;
+        let score;
+
+        // --- Functions that make the game work ---
+
+        // This function starts the game
+        function startGame() {
+            startContainer.classList.add('hidden');
+            resultsContainer.classList.add('hidden');
+            questionContainer.classList.remove('hidden');
+            
+            currentQuestionIndex = 0;
+            score = 0;
+            showQuestion();
+        }
+
+        // This function displays the current question
+        function showQuestion() {
+            // Reset feedback from previous question
+            feedbackText.textContent = '';
+            answerButtons.innerHTML = '';
+            
+            // Get the current question object
+            const question = questions[currentQuestionIndex];
+            questionText.textContent = question.question;
+
+            // Create buttons for each answer option
+            question.options.forEach(option => {
+                const button = document.createElement('button');
+                button.textContent = option;
+                button.classList.add('btn');
+                button.addEventListener('click', () => selectAnswer(option, button));
+                answerButtons.appendChild(button);
+            });
+        }
+
+        // This function is called when a user clicks an answer
+        function selectAnswer(selectedOption, button) {
+            const correctAnwer = questions[currentQuestionIndex].answer;
+            
+            // Disable all buttons after an answer is chosen
+            Array.from(answerButtons.children).forEach(btn => {
+                btn.disabled = true;
+                // Show the correct answer
+                if (btn.textContent === correctAnwer) {
+                    btn.classList.add('correct');
+                }
+            });
+
+            // Check if the selected answer is correct
+            if (selectedOption === correctAnwer) {
+                feedbackText.textContent = "Correct! ✅";
+                score++;
+            } else {
+                button.classList.add('wrong');
+                feedbackText.textContent = `Sorry, the correct answer is "${correctAnwer}".`;
+            }
+
+            // Wait a moment, then go to the next question
+            setTimeout(() => {
+                currentQuestionIndex++;
+                if (currentQuestionIndex < questions.length) {
+                    showQuestion();
+                } else {
+                    showResults();
+                }
+            }, 2000); // 2-second delay
+        }
+
+        // This function shows the final score
+        function showResults() {
+            questionContainer.classList.add('hidden');
+            resultsContainer.classList.remove('hidden');
+            scoreText.textContent = `You scored ${score} out of ${questions.length}!`;
+        }
+
+        // --- Event Listeners to start/restart the game ---
+        startBtn.addEventListener('click', startGame);
+        restartBtn.addEventListener('click', startGame);
+
+    </script>
+</body>
+</html>
